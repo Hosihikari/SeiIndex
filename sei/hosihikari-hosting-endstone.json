@@ -48,6 +48,32 @@
       "prerequisites": [],
       "optionalPeers": [],
       "conflicts": []
+    },
+    {
+      "version": "2.0.2",
+      "dependencies": [
+        {
+          "name": "hosihikari-hosting",
+          "version": "[2.0.2,3.0.0)"
+        }
+      ],
+      "prerequisites": [],
+      "optionalPeers": [],
+      "conflicts": [],
+      "artifacts": [
+        {
+          "dependencies": [],
+          "prerequisites": [],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/HostingShim/releases/download/sei-bundles-v2.0.2/hosihikari-hosting-endstone-2.0.2.zip",
+            "sha256": "b4314ba00f61b9a3c383f766d04f5066264be717e123850f1ad2d7b75b6986b3",
+            "size": 352
+          }
+        }
+      ]
     }
   ]
 }
