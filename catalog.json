@@ -50,7 +50,7 @@
     },
     {
       "name": "hosihikari-hosting-endstone",
-      "version": "1.0.0",
+      "version": "2.0.2",
       "description": "Endstone hosting implementation for the Hosihikari framework.",
       "tags": [
         "endstone",
