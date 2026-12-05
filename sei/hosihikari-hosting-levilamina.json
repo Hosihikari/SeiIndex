@@ -48,6 +48,32 @@
       "prerequisites": [],
       "optionalPeers": [],
       "conflicts": []
+    },
+    {
+      "version": "2.0.2",
+      "dependencies": [
+        {
+          "name": "hosihikari-hosting",
+          "version": "[2.0.2,3.0.0)"
+        }
+      ],
+      "prerequisites": [],
+      "optionalPeers": [],
+      "conflicts": [],
+      "artifacts": [
+        {
+          "dependencies": [],
+          "prerequisites": [],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/HostingShim/releases/download/sei-bundles-v2.0.2/hosihikari-hosting-levilamina-2.0.2.zip",
+            "sha256": "5b65e2644c2c959713df0bb42c1e274b58004329fe1683cc879e69a9bc0b0ac7",
+            "size": 354
+          }
+        }
+      ]
     }
   ]
 }
