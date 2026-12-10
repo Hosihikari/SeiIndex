@@ -127,6 +127,27 @@
           }
         }
       ]
+    },
+    {
+      "version": "2.1.0",
+      "dependencies": [],
+      "prerequisites": [],
+      "optionalPeers": [],
+      "conflicts": [],
+      "artifacts": [
+        {
+          "dependencies": [],
+          "prerequisites": [],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/PluginManager/releases/download/v2.1.0/hosihikari-core-2.1.0.zip",
+            "sha256": "86120238224e51757d13870f8315bf2a4cf2410362dc4e9ff13748f0fa84a496",
+            "size": 678957
+          }
+        }
+      ]
     }
   ]
 }
