@@ -62,7 +62,7 @@
     },
     {
       "name": "hosihikari-hosting-levilamina",
-      "version": "2.0.2",
+      "version": "2.1.2",
       "description": "LeviLamina hosting implementation for the Hosihikari framework.",
       "tags": [
         "framework",
