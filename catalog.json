@@ -74,7 +74,7 @@
     },
     {
       "name": "hosihikari-hosting-selfhosted",
-      "version": "2.0.2",
+      "version": "2.1.2",
       "description": "Self-hosted hosting implementation for the Hosihikari framework, for driving a raw BDS process.",
       "tags": [
         "bds",
