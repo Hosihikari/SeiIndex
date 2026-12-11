@@ -663,6 +663,113 @@
           }
         }
       ]
+    },
+    {
+      "version": "2.1.0",
+      "dependencies": [
+        {
+          "name": "hosihikari",
+          "version": "[2.1.0,3.0.0)"
+        }
+      ],
+      "prerequisites": [],
+      "optionalPeers": [],
+      "conflicts": [],
+      "artifacts": [
+        {
+          "rid": "win-x64",
+          "dependencies": [],
+          "prerequisites": [
+            {
+              "name": "hosihikari-hosting-levilamina",
+              "version": "*"
+            }
+          ],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/HostingShim/releases/download/v2.1.0/hosihikari-levilamina-windows-x64.zip",
+            "sha256": "b3270b87295121b882f27855b09f465f5b5f7b9ad0b0decbddd35732864bccb8",
+            "size": 1166627
+          }
+        },
+        {
+          "rid": "win-x64",
+          "dependencies": [],
+          "prerequisites": [
+            {
+              "name": "hosihikari-hosting-endstone",
+              "version": "*"
+            }
+          ],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/HostingShim/releases/download/v2.1.0/hosihikari-endstone-windows-x64.zip",
+            "sha256": "f9b831a8a1005211333015d839b1ca42d8467133080527c9c6abb70a81f51a3d",
+            "size": 940927
+          }
+        },
+        {
+          "rid": "linux-x64",
+          "dependencies": [],
+          "prerequisites": [
+            {
+              "name": "hosihikari-hosting-endstone",
+              "version": "*"
+            }
+          ],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/HostingShim/releases/download/v2.1.0/hosihikari-endstone-linux-x64.zip",
+            "sha256": "38f63430e773321a150017e10f68c87463ba7be355d3515b79f6e618071f78bc",
+            "size": 625120
+          }
+        },
+        {
+          "rid": "linux-x64",
+          "dependencies": [],
+          "prerequisites": [
+            {
+              "name": "hosihikari-hosting-selfhosted",
+              "version": "*"
+            }
+          ],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/HostingShim/releases/download/v2.1.0/hosihikari-selfhosted-linux-x64.zip",
+            "sha256": "ce307cb23ff7b67bf52353538d3f6b0b6f0f1311bcb5ec2349233a0c6c9de3bc",
+            "size": 40739
+          },
+          "modes": {
+            "hosihikari-server": "0755"
+          }
+        },
+        {
+          "rid": "win-x64",
+          "dependencies": [],
+          "prerequisites": [
+            {
+              "name": "hosihikari-hosting-selfhosted",
+              "version": "*"
+            }
+          ],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/HostingShim/releases/download/v2.1.0/hosihikari-selfhosted-windows-x64.zip",
+            "sha256": "3da55f9ad334d77f93bc79e5bd60fbf5f8e7df3aecd8ab426c4a135051fbe5b9",
+            "size": 8671260
+          }
+        }
+      ]
     }
   ]
 }
