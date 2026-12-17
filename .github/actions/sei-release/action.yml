@@ -1,7 +1,7 @@
 name: Build sei-index.json
 description: >-
-  Write or update a sei-index.json from release artifacts, using each
-  artifact's root sei.json, and validate the result.
+  Write or update a sei-index.json from tar or zip release artifacts, using
+  each artifact's root sei.json, and validate the result.
 
 inputs:
   index-path:
@@ -11,7 +11,7 @@ inputs:
   artifacts:
     description: >-
       JSON array of built artifacts. Each entry is
-      {"rid": "win-x64" | null, "path": "dist/hello.zip", "url": "https://..."}.
+      {"rid": "win-x64" | null, "path": "dist/hello.tar", "url": "https://..."}.
     required: true
   sk-version:
     description: Pinned Seiko CLI version used for validation.

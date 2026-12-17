@@ -23,8 +23,8 @@ Any project can submit its own `sei/<name>.json` through the submission issue fo
 
 ## Submitting a sei
 
-1. Build a zip whose root contains `sei.json` and the payload. Nested directories are allowed; the payload paths are deployed relative to the install root.
-2. Host the zip at a stable, public URL. A GitHub Release asset pinned to a tag is the simplest option; object storage and static sites work too.
+1. Build a tar or zip archive whose root contains `sei.json` and the payload. Tar is preferred: plain, or compressed with deflate, zlib, gzip, or Brotli. Zip may use Stored, Deflate, or Deflate64 entries. The format is detected from the bytes, not the extension. Nested directories are allowed; the payload paths are deployed relative to the install root.
+2. Host the archive at a stable, public URL. A GitHub Release asset pinned to a tag is the simplest option; object storage and static sites work too.
 3. Open a **Submit a sei version** issue: https://github.com/Hosihikari/SeiIndex/issues/new?template=sei-submission.yml. Enter the sei name and the complete version entry as JSON (artifacts and optional relations).
 4. Accounts with write access to this repository are processed automatically. Other authors need a maintainer to add the `index-submission` label.
 5. The index bot appends the entry to `sei/<name>.json`, adds the name to `index.json`, opens a pull request, approves the **Validate index** run GitHub holds for it, and enables auto-merge. The pull request merges when validation passes, and the submission job closes the issue after the merge.
@@ -76,7 +76,7 @@ Index maintainers can retire a version or add a finding without touching the mai
 - **Only `yanked`, `deprecated`, `advisory`, and the source overlay may change in an existing version.** Package-level `unlisted`, `deprecated`, and `project` may also change. `yanked: true` hides a version from new resolutions but keeps it available for lock replay; `deprecated` is a human-readable migration message; `advisory.severity: "critical"` blocks new resolutions unless the user passes `--allow-critical`.
 - **Never delete a sei or a version.** Yanking, deprecating, or unlisting is the retirement path.
 - **The `sei` list in `index.json` may only grow.** Removing a name breaks search and is rejected.
-- **Artifacts must be zip archives** with exactly one root `sei.json` (the current store extracts zip only).
+- **Artifacts must be a tar or zip archive** with exactly one root `sei.json`. Tar (plain, or compressed with deflate, zlib, gzip, or Brotli) is preferred; zip (Stored, Deflate, or Deflate64) is accepted. The format is detected from the bytes, and tar and zip artifacts may be mixed in the same index.
 - **The index entry must match the embedded `sei.json`** for `schemaVersion`, `name`, `version`, all four relations at both scopes, `rid`, `layout`, and `modes`.
 - **Checksums are exact.** `sha256` is 64 lowercase hex characters and `size` is the archive size in bytes; CI downloads every artifact and verifies both.
 
@@ -142,7 +142,7 @@ Index maintainers can retire a version or add a finding without touching the mai
 }
 ```
 
-The zip's root `sei.json` for that artifact:
+The artifact's root `sei.json`:
 
 ```json
 {

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        One version per issue. The artifact must be a zip whose root contains `sei.json`.
+        One version per issue. The artifact must be a tar (preferred) or zip archive whose root contains `sei.json`.
         The version object below is inserted into `sei/<name>.json` as-is; every field must match the artifact.
         Schema and rules: https://github.com/Hosihikari/SeiIndex#schema
 
@@ -42,7 +42,7 @@ body:
               "conflicts": [],
               "layout": "root",
               "source": {
-                "url": "https://github.com/owner/repo/releases/download/v1.2.0/artifact.zip",
+                "url": "https://github.com/owner/repo/releases/download/v1.2.0/artifact.tar",
                 "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
                 "size": 12345
               }

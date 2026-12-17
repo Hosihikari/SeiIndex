@@ -23,8 +23,8 @@ sei/<name>.json     一个 sei 的全部版本与构件
 
 ## 提交 sei
 
-1. 构建一个根目录含 `sei.json` 与载荷的 zip。允许嵌套目录；载荷路径相对安装根部署。
-2. 将 zip 托管在稳定、公开的 URL。最简单的是钉在标签上的 GitHub Release 资产；对象存储与静态站点也可以。
+1. 构建一个根目录含 `sei.json` 与载荷的 tar 或 zip 归档。优先 tar：未压缩，或用 deflate、zlib、gzip、Brotli 压缩；zip 使用 Stored、Deflate 或 Deflate64 条目。格式按字节识别，不依赖扩展名。允许嵌套目录；载荷路径相对安装根部署。
+2. 将该归档托管在稳定、公开的 URL。最简单的是钉在标签上的 GitHub Release 资产；对象存储与静态站点也可以。
 3. 打开 **Submit a sei version** issue：https://github.com/Hosihikari/SeiIndex/issues/new?template=sei-submission.yml，填写 sei 名称与完整的版本条目 JSON（构件、可选的依赖与选择器）。
 4. 对本仓库有写权限的账号会自动处理；其他作者需要维护者添加 `index-submission` 标签。
 5. 索引机器人把条目追加到 `sei/<name>.json`、把名称加入 `index.json`、打开 pull request、批准 GitHub 为该 PR 暂扣的 **Validate index** 运行，并启用自动合并。校验通过后 PR 自动合并，合并落地后由提交任务关闭 issue。
@@ -76,7 +76,7 @@ sei 名称必须可安全用作路径：不能含 `/`、`\`、`:`、`*`、`?`、
 - **已有版本只能改 `yanked` 与 `deprecated`。** `yanked: true` 会让新解析忽略该版本，但锁回放仍可使用；`deprecated` 是给人看的迁移提示。
 - **不得删除 sei 或版本。** 退役方式是 yank 或 deprecate。
 - **`index.json` 的 `sei` 列表只能增长。** 删除名称会破坏搜索，会被拒绝。
-- **构件必须是 zip 归档**，根目录恰好一份 `sei.json`（当前存储只解 zip）。
+- **构件必须是 tar 或 zip 归档**，根目录恰好一份 `sei.json`。优先 tar（未压缩，或 deflate、zlib、gzip、Brotli 压缩）；也接受 zip（Stored、Deflate、Deflate64）。格式按字节识别，同一索引可混用 tar 与 zip 构件。
 - **索引条目必须与内嵌 `sei.json` 一致**：`schemaVersion`、`name`、`version`、两个作用域的四类关系、`rid`、`layout` 与 `modes`。
 - **校验和必须精确。** `sha256` 是 64 位小写十六进制，`size` 是归档字节数；CI 会下载每个构件并核对两者。
 
@@ -139,7 +139,7 @@ sei 名称必须可安全用作路径：不能含 `/`、`\`、`:`、`*`、`?`、
 }
 ```
 
-该构件的 zip 根级 `sei.json`：
+该构件的归档根级 `sei.json`：
 
 ```json
 {
