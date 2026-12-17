@@ -9,7 +9,9 @@ on:
   workflow_dispatch:
 
 permissions:
+  contents: write
   issues: write
+  pull-requests: write
 
 jobs:
   close:
@@ -41,4 +43,11 @@ jobs:
             fi
             gh issue close "$number" --repo "$REPO" --reason "not planned" \
               --comment "Closed after 30 days without passing index validation. Open a new submission if this is still needed."
+            branch="submission/issue-$number"
+            gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[].number' |
+              while read -r pr; do
+                [ -z "$pr" ] && continue
+                gh pr close "$pr" --repo "$REPO" --delete-branch >/dev/null 2>&1 || true
+              done
+            gh api --method DELETE "repos/$REPO/git/refs/heads/$branch" >/dev/null 2>&1 || true
           done < "$candidates"

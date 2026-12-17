@@ -1,0 +1,64 @@
+name: Prune bot branches
+
+# Bot-created pull request branches are normally removed when the pull
+# request merges. Delete them explicitly when a pull request closes and sweep
+# abandoned bot branches that no longer have an open pull request.
+on:
+  pull_request_target:
+    types: [closed]
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: prune-branches
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Delete the closed pull request branch
+        if: github.event_name == 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          [ "$HEAD_REPO" = "$REPO" ] || exit 0
+          if ! printf '%s\n' "$BRANCH" | grep -Eq '^(submission|register|maintainers)/issue-[0-9]+$|^refresh/[0-9]+$'; then
+            exit 0
+          fi
+          gh api --method DELETE "repos/$REPO/git/refs/heads/$BRANCH" >/dev/null 2>&1 || true
+
+      - name: Prune abandoned bot branches
+        if: github.event_name != 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cutoff=$(( $(date -u +%s) - 86400 ))
+          gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' > "$RUNNER_TEMP/branches.txt"
+          while IFS= read -r branch; do
+            [ -z "$branch" ] && continue
+            if ! printf '%s\n' "$branch" | grep -Eq '^(submission|register|maintainers)/issue-[0-9]+$|^refresh/[0-9]+$'; then
+              continue
+            fi
+            open=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq 'length')
+            [ "$open" -gt 0 ] && continue
+            sha=$(gh api "repos/$REPO/git/ref/heads/$branch" --jq .object.sha 2>/dev/null || true)
+            [ -z "$sha" ] && continue
+            committed=$(gh api "repos/$REPO/commits/$sha" --jq .commit.committer.date 2>/dev/null || true)
+            [ -z "$committed" ] && continue
+            when=$(date -u -d "$committed" +%s)
+            if [ "$when" -le "$cutoff" ]; then
+              gh api --method DELETE "repos/$REPO/git/refs/heads/$branch" >/dev/null 2>&1 || true
+            fi
+          done < "$RUNNER_TEMP/branches.txt"
