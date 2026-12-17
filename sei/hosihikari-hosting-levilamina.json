@@ -126,6 +126,32 @@
           }
         }
       ]
+    },
+    {
+      "version": "2.1.4",
+      "dependencies": [
+        {
+          "name": "hosihikari-hosting",
+          "version": "[2.1.4,3.0.0)"
+        }
+      ],
+      "prerequisites": [],
+      "optionalPeers": [],
+      "conflicts": [],
+      "artifacts": [
+        {
+          "dependencies": [],
+          "prerequisites": [],
+          "optionalPeers": [],
+          "conflicts": [],
+          "layout": "root",
+          "source": {
+            "url": "https://github.com/HosihikariFramework/HostingShim/releases/download/sei-bundles-v2.1.4/hosihikari-hosting-levilamina-2.1.4.zip",
+            "sha256": "3f0630476a9d36c27e7644b0da50f4eaafdd9cc1933659d144a447044a5863f9",
+            "size": 356
+          }
+        }
+      ]
     }
   ]
 }
