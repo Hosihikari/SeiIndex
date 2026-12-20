@@ -67,6 +67,14 @@ jobs:
         uses: Hosihikari/SeiIndex/.github/actions/sei-release@main
         with:
           index-path: sei-index.json
+          # Replace these with your package's project metadata. Existing
+          # sei-index.json files keep their own project object.
+          project: |
+            {
+              "description": "Example sei built by the release template.",
+              "authors": ["you"],
+              "license": "MIT"
+            }
           artifacts: |
             [
               {

@@ -195,16 +195,18 @@ A registered package is mirrored from a `sei-index.json` the maintainers publish
 - **Maintainer changes** go through the *Change maintainers* form and must be opened by a current maintainer; removing the last one needs a `maintainers-approved` label from an index maintainer.
 
 
-A maintainer file uses the same `SeiIndex` schema plus `project`, and nothing else index-side. Validate it locally with `sk index verify ./sei-index.json` before pushing.
+A maintainer file uses the same `SeiIndex` schema plus `project`, and nothing else index-side. Validate it locally with `sk index verify ./sei-index.json --strict` before pushing.
 
 ## Release automation
 
-`.github/actions/sei-release` is a composite action that writes `sei-index.json` from already-uploaded release artifacts: it reads each artifact's root `sei.json`, records URL, digest and size, reuses the version entry when the artifact is unchanged, and refuses to rewrite a published version. `.github/templates/release-sei.yml` is a starting workflow.
+`.github/actions/sei-release` is a composite action that writes `sei-index.json` from already-uploaded release artifacts: it reads each artifact's root `sei.json`, records URL, digest and size, reuses the version entry when the artifact is unchanged, and refuses to rewrite a published version. `.github/templates/release-sei.yml` is a starting workflow. Supply `project` when the file does not exist yet or has no project metadata; an existing `project` is preserved.
 
 ```yaml
 - uses: Hosihikari/SeiIndex/.github/actions/sei-release@main
   with:
     index-path: sei-index.json
+    project: |
+      { "description": "Example sei.", "authors": ["you"], "license": "MIT" }
     artifacts: |
       [{ "rid": "win-x64", "path": "dist/hello.zip", "url": "https://github.com/you/repo/releases/download/v1.0.0/hello.zip" }]
 ```

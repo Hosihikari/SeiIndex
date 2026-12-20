@@ -1,7 +1,8 @@
 name: Build sei-index.json
 description: >-
   Write or update a sei-index.json from tar or zip release artifacts, using
-  each artifact's root sei.json, and validate the result.
+  each artifact's root sei.json and optional project metadata, and validate
+  the result.
 
 inputs:
   index-path:
@@ -13,10 +14,17 @@ inputs:
       JSON array of built artifacts. Each entry is
       {"rid": "win-x64" | null, "path": "dist/hello.tar", "url": "https://..."}.
     required: true
+  project:
+    description: >-
+      Optional JSON object with project metadata (description, authors,
+      license, ...). Used when sei-index.json does not exist or has no project
+      metadata; an existing project object is preserved.
+    required: false
+    default: ""
   sk-version:
     description: Pinned Seiko CLI version used for validation.
     required: false
-    default: "0.3.0"
+    default: "0.4.0"
 
 runs:
   using: composite
@@ -40,11 +48,19 @@ runs:
       env:
         SPEC: ${{ inputs.artifacts }}
         INDEX_PATH: ${{ inputs.index-path }}
+        PROJECT: ${{ inputs.project }}
       run: |
         set -euo pipefail
         printf '%s' "$SPEC" > "$RUNNER_TEMP/spec.json"
         mkdir -p "$(dirname "$INDEX_PATH")"
-        python3 "${{ github.action_path }}/build-package-index.py" "$INDEX_PATH" "$RUNNER_TEMP/spec.json"
+        if [ -n "$PROJECT" ]; then
+          printf '%s' "$PROJECT" > "$RUNNER_TEMP/project.json"
+          python3 "${{ github.action_path }}/build-package-index.py" \
+            "$INDEX_PATH" "$RUNNER_TEMP/spec.json" "$RUNNER_TEMP/project.json"
+        else
+          python3 "${{ github.action_path }}/build-package-index.py" \
+            "$INDEX_PATH" "$RUNNER_TEMP/spec.json"
+        fi
         # Structural validation only: the artifacts are already uploaded, and
         # the index re-checks their bytes when it mirrors the file.
         "$RUNNER_TEMP/sk/sk" index verify "$INDEX_PATH" --strict

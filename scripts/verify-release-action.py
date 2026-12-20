@@ -18,6 +18,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / ".github" / "actions" / "sei-release" / "build-package-index.py"
+ACTION = ROOT / ".github" / "actions" / "sei-release" / "action.yml"
+TEMPLATE = ROOT / ".github" / "templates" / "release-sei.yml"
+WORKFLOW = ROOT / ".github" / "workflows" / "validate.yml"
+PROJECT = {
+    "description": "verification fixture",
+    "authors": ["verify"],
+    "license": "MIT",
+}
+OTHER_PROJECT = {
+    "description": "a different project",
+    "authors": ["other"],
+    "license": "Apache-2.0",
+}
 
 
 class VerificationError(Exception):
@@ -120,12 +134,22 @@ def deflate64_zip(manifest_bytes: bytes, seven_zip: str) -> bytes:
         return data
 
 
-def run_script(index_path: Path, specs: list[dict], env: dict[str, str] | None = None):
+def run_script(
+    index_path: Path,
+    specs: list[dict],
+    project: dict | None = None,
+    env: dict[str, str] | None = None,
+):
     spec_path = index_path.parent / "spec.json"
     spec_path.parent.mkdir(parents=True, exist_ok=True)
     spec_path.write_text(json.dumps(specs), encoding="utf-8")
+    args = [sys.executable, str(SCRIPT), str(index_path), str(spec_path)]
+    if project is not None:
+        project_path = index_path.parent / "project.json"
+        project_path.write_text(json.dumps(project), encoding="utf-8")
+        args.append(str(project_path))
     return subprocess.run(
-        [sys.executable, str(SCRIPT), str(index_path), str(spec_path)],
+        args,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -133,8 +157,13 @@ def run_script(index_path: Path, specs: list[dict], env: dict[str, str] | None =
     )
 
 
-def expect_ok(index_path: Path, specs: list[dict], env: dict[str, str] | None = None) -> str:
-    proc = run_script(index_path, specs, env)
+def expect_ok(
+    index_path: Path,
+    specs: list[dict],
+    project: dict | None = None,
+    env: dict[str, str] | None = None,
+) -> str:
+    proc = run_script(index_path, specs, project, env)
     if proc.returncode != 0:
         raise VerificationError(
             f"expected success for {index_path.name}: {proc.stdout}{proc.stderr}"
@@ -146,9 +175,10 @@ def expect_error(
     index_path: Path,
     specs: list[dict],
     contains: str,
+    project: dict | None = None,
     env: dict[str, str] | None = None,
 ) -> None:
-    proc = run_script(index_path, specs, env)
+    proc = run_script(index_path, specs, project, env)
     output = proc.stdout + proc.stderr
     if proc.returncode == 0:
         raise VerificationError(f"expected failure containing {contains!r}: {output}")
@@ -156,10 +186,17 @@ def expect_error(
         raise VerificationError(f"error missing {contains!r}: {output}")
 
 
-def verify_index(index_path: Path, artifact: Path, artifact_bytes: bytes) -> None:
+def verify_index(
+    index_path: Path,
+    artifact: Path,
+    artifact_bytes: bytes,
+    expected_project: dict | None = None,
+) -> None:
     index = json.loads(index_path.read_text(encoding="utf-8"))
     if index["name"] != "hello" or index["schemaVersion"] != 2:
         raise VerificationError(f"unexpected index header: {index}")
+    if expected_project is not None and index.get("project") != expected_project:
+        raise VerificationError(f"unexpected project metadata: {index.get('project')}")
     versions = index["versions"]
     if len(versions) != 1 or versions[0]["version"] != "1.0.0":
         raise VerificationError(f"unexpected versions: {versions}")
@@ -175,23 +212,34 @@ def verify_index(index_path: Path, artifact: Path, artifact_bytes: bytes) -> Non
         raise VerificationError(f"unexpected URL: {source['url']}")
 
 
-def add_project(index_path: Path) -> None:
-    index = json.loads(index_path.read_text(encoding="utf-8"))
-    index["project"] = {
-        "description": "verification fixture",
-        "authors": ["verify"],
-        "license": "MIT",
-    }
-    index_path.write_text(
-        json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-
-
 def run_sk(sk_bin: str, index_path: Path, strict: bool) -> subprocess.CompletedProcess:
     args = [sk_bin, "index", "verify", str(index_path)]
     if strict:
         args.append("--strict")
     return subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+
+
+def check_action_version() -> str:
+    action_text = ACTION.read_text(encoding="utf-8")
+    block = re.search(r"^  sk-version:\n((?:    .*\n)+)", action_text, re.M)
+    if block is None:
+        raise VerificationError("action.yml has no sk-version input")
+    default = re.search(r'^\s+default:\s+"([^"]+)"', block.group(1), re.M)
+    if default is None:
+        raise VerificationError("action.yml sk-version has no default")
+    version = default.group(1)
+    pinned = set(re.findall(r'SK_VERSION:\s+"([^"]+)"', WORKFLOW.read_text(encoding="utf-8")))
+    if pinned != {version}:
+        raise VerificationError(
+            f"action.yml sk-version default {version!r} does not match validate.yml {sorted(pinned)}"
+        )
+    if "  project:\n" not in action_text or "PROJECT: ${{ inputs.project }}" not in action_text:
+        raise VerificationError("action.yml does not wire the project input")
+    if "$RUNNER_TEMP/project.json" not in action_text:
+        raise VerificationError("action.yml does not pass project.json to the script")
+    if "project: |" not in TEMPLATE.read_text(encoding="utf-8"):
+        raise VerificationError("release-sei.yml template does not provide project metadata")
+    return version
 
 
 def find_seven_zip() -> str:
@@ -220,6 +268,10 @@ def find_sk() -> str | None:
 def main() -> int:
     if not SCRIPT.is_file():
         raise VerificationError(f"script not found: {SCRIPT}")
+    if not ACTION.is_file():
+        raise VerificationError(f"action not found: {ACTION}")
+    version = check_action_version()
+    print(f"ok action sk-version default matches workflow: {version}")
     if shutil.which("brotli") is None:
         raise VerificationError("brotli is required for the Brotli tar case")
     if shutil.which("7z") is None and shutil.which("7zz") is None and shutil.which("7za") is None:
@@ -260,30 +312,21 @@ def main() -> int:
                 }
             ]
 
-            expect_ok(index_path, specs)
-            verify_index(index_path, artifact, data)
-
-            if sk_bin is not None:
-                proc = run_sk(sk_bin, index_path, strict=False)
-                if proc.returncode != 0:
-                    raise VerificationError(
-                        f"sk index verify rejected fresh {index_path}: "
-                        f"{proc.stdout}{proc.stderr}"
-                    )
-                add_project(index_path)
-
-            before = index_path.read_bytes()
-            output = expect_ok(index_path, specs)
-            if "(no change)" not in output or index_path.read_bytes() != before:
-                raise VerificationError(f"{label}: second run changed the index")
+            expect_ok(index_path, specs, project=PROJECT)
+            verify_index(index_path, artifact, data, PROJECT)
 
             if sk_bin is not None:
                 proc = run_sk(sk_bin, index_path, strict=True)
                 if proc.returncode != 0:
                     raise VerificationError(
-                        f"sk index verify --strict rejected {index_path}: "
+                        f"sk index verify --strict rejected fresh {index_path}: "
                         f"{proc.stdout}{proc.stderr}"
                     )
+
+            before = index_path.read_bytes()
+            output = expect_ok(index_path, specs, project=OTHER_PROJECT)
+            if "(no change)" not in output or index_path.read_bytes() != before:
+                raise VerificationError(f"{label}: second run changed the index")
             print(f"ok {label}")
 
         # Content detection must not depend on the file extension.
@@ -306,8 +349,10 @@ def main() -> int:
                 "url": "https://example.invalid/b",
             },
         ]
-        expect_ok(index_path, specs)
+        expect_ok(index_path, specs, project=PROJECT)
         index = json.loads(index_path.read_text(encoding="utf-8"))
+        if index.get("project") != PROJECT:
+            raise VerificationError("project metadata missing from multi-rid index")
         if [a["rid"] for a in index["versions"][0]["artifacts"]] != ["win-x64", "linux-x64"]:
             raise VerificationError("misleading extensions were not detected from bytes")
         print("ok content detection with misleading extensions")
@@ -322,11 +367,16 @@ def main() -> int:
         error_spec = lambda path: [  # noqa: E731
             {"rid": None, "path": str(path), "url": f"https://example.invalid/{path.name}"}
         ]
-        expect_error(errors / "e1.json", error_spec(link_tar), "unsupported tar entry")
+        expect_error(errors / "e1.json", error_spec(link_tar), "unsupported tar entry", PROJECT)
 
         bzip_zip = errors / "bzip.zip"
         bzip_zip.write_bytes(zip_file(manifest_bytes, zipfile.ZIP_BZIP2))
-        expect_error(errors / "e2.json", error_spec(bzip_zip), "unsupported zip compression method")
+        expect_error(
+            errors / "e2.json",
+            error_spec(bzip_zip),
+            "unsupported zip compression method",
+            PROJECT,
+        )
 
         missing = errors / "missing.tar"
         missing_buffer = io.BytesIO()
@@ -335,7 +385,7 @@ def main() -> int:
             info.size = 4
             archive.addfile(info, io.BytesIO(b"data"))
         missing.write_bytes(missing_buffer.getvalue())
-        expect_error(errors / "e3.json", error_spec(missing), "archive has no root sei.json")
+        expect_error(errors / "e3.json", error_spec(missing), "archive has no root sei.json", PROJECT)
 
         duplicate_buffer = io.BytesIO()
         with tarfile.open(fileobj=duplicate_buffer, mode="w") as archive:
@@ -349,13 +399,49 @@ def main() -> int:
             errors / "e4.json",
             error_spec(duplicate),
             "artifact must have exactly one root sei.json",
+            PROJECT,
         )
 
         truncated = errors / "truncated.tar.gz"
         full_gzip = compress_tar(tar_file(manifest_bytes), "gzip")
         truncated.write_bytes(full_gzip[: len(full_gzip) // 2])
-        expect_error(errors / "e5.json", error_spec(truncated), "invalid gzip archive")
+        expect_error(errors / "e5.json", error_spec(truncated), "invalid gzip archive", PROJECT)
         print("ok error cases")
+
+        project_errors = work / "project-errors"
+        project_errors.mkdir()
+        plain_tar = project_errors / "hello.tar"
+        plain_tar.write_bytes(tar_file(manifest_bytes))
+        plain_spec = [
+            {"rid": None, "path": str(plain_tar), "url": "https://example.invalid/hello.tar"}
+        ]
+        expect_error(
+            project_errors / "new.json",
+            plain_spec,
+            "provide project metadata",
+        )
+
+        legacy_dir = project_errors / "legacy"
+        legacy_dir.mkdir()
+        legacy_index = legacy_dir / "sei-index.json"
+        legacy_index.write_text(
+            json.dumps({"schemaVersion": 2, "name": "hello", "versions": []}),
+            encoding="utf-8",
+        )
+        expect_error(
+            legacy_index,
+            plain_spec,
+            "has no project metadata",
+        )
+        expect_ok(legacy_index, plain_spec, project=PROJECT)
+        verify_index(legacy_index, plain_tar, plain_tar.read_bytes(), PROJECT)
+        if sk_bin is not None:
+            proc = run_sk(sk_bin, legacy_index, strict=True)
+            if proc.returncode != 0:
+                raise VerificationError(
+                    f"sk index verify --strict rejected legacy index: {proc.stdout}{proc.stderr}"
+                )
+        print("ok project metadata is required when missing and filled on demand")
 
     print(f"all {len(formats)} formats and error cases passed")
     return 0

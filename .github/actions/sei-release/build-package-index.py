@@ -15,12 +15,15 @@ never from the manifest.
 Rules:
 * a version that already exists with the same artifacts is a no-op,
 * a version that exists with different artifacts fails (versions are immutable),
-* `project`, `unlisted` and `deprecated` are preserved,
+* `project`, `unlisted` and `deprecated` are preserved; a missing project is
+  filled from the optional project file,
 * `upstream`, `maintainers` and `source*` must not be present.
 
-Usage: build-package-index.py <sei-index.json> <spec.json>
+Usage: build-package-index.py <sei-index.json> <spec.json> [project.json]
 
-The spec is a JSON array of {rid, path, url}. `rid` may be null.
+The spec is a JSON array of {rid, path, url}. `rid` may be null. `project.json`
+is a JSON object with description, authors, license and optional project
+fields; it is required when the target does not exist or has no project.
 """
 
 from __future__ import annotations
@@ -517,13 +520,29 @@ def build_artifact(spec: dict) -> tuple[dict, dict]:
     return identity, entry
 
 
+def load_project(path: Path | None) -> dict | None:
+    if path is None:
+        return None
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as ex:
+        raise BuildError(f"invalid project metadata ({ex})") from ex
+    if not isinstance(value, dict):
+        raise BuildError("project metadata must be a JSON object")
+    return value
+
+
 def main() -> int:
-    if len(sys.argv) != 3:
-        print("usage: build-package-index.py <sei-index.json> <spec.json>", file=sys.stderr)
+    if len(sys.argv) not in (3, 4):
+        print(
+            "usage: build-package-index.py <sei-index.json> <spec.json> [project.json]",
+            file=sys.stderr,
+        )
         return 2
 
     target = Path(sys.argv[1])
     specs = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    project = load_project(Path(sys.argv[3]) if len(sys.argv) == 4 else None)
     if not isinstance(specs, list) or not specs:
         raise BuildError("the artifact spec must be a non-empty array")
 
@@ -539,12 +558,25 @@ def main() -> int:
                     raise BuildError(f"{target.name} version '{version.get('version')}' declares '{key}'")
 
     if index is None:
+        if project is None:
+            raise BuildError(
+                f"{target.name} does not exist; provide project metadata "
+                "(the project input or project.json argument)"
+            )
         first, _ = build_artifact(specs[0])
         index = {
             "schemaVersion": 2,
             "name": first["name"],
+            "project": project,
             "versions": [],
         }
+    elif index.get("project") is None:
+        if project is None:
+            raise BuildError(
+                f"{target.name} has no project metadata; provide project metadata "
+                "(the project input or project.json argument)"
+            )
+        index["project"] = project
 
     by_version = {item.get("version"): item for item in index["versions"]}
     added = 0
