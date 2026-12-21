@@ -223,3 +223,10 @@ sk index catalog . --check
 The submission CI also runs `sk index verify` against a single `sei-index.json`; the file mode checks the same rules without needing the surrounding index.
 
 The command prints findings and exits non-zero on errors (or on warnings with `--strict`). `--json` emits the usual Seiko envelope. CI runs the same command with a pinned `sk` version, plus `git diff` checks for the append-only rules. The 0.3 schema migration is a one-time exception to those rules; after it, versions are append-only again.
+
+## License
+
+- Index data (`index.json`, `catalog.json`, `sei/*.json`): [MIT No Attribution](LICENSE) (MIT-0), so clients, mirrors and search services can copy and redistribute it freely.
+- Repository code (`.github/`, `scripts/`): [MIT](LICENSE-CODE).
+
+Metadata in `sei/*.json` that originates from a maintainer's `sei-index.json` (project fields, versions, artifact URLs and checksums) stays the maintainer's own; this repository only records it.

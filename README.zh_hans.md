@@ -217,3 +217,10 @@ sk index catalog . --check
 提交 CI 还会对单个 `sei-index.json` 运行 `sk index verify`；文件模式检查同一套规则，不需要周边索引。
 
 命令会打印发现的问题，出错时以非零退出（`--strict` 时警告也算失败）。`--json` 输出 Seiko 常用的信封。CI 使用固定版本的 `sk` 运行同一命令，并用 `git diff` 检查追加规则。0.3 的 schema 迁移是规则的一次性例外；迁移完成后版本重新只追加。
+
+## 许可证
+
+- 索引数据（`index.json`、`catalog.json`、`sei/*.json`）：[MIT No Attribution](LICENSE)（MIT-0），客户端、镜像与搜索服务可自由复制和再分发。
+- 仓库代码（`.github/`、`scripts/`）：[MIT](LICENSE-CODE)。
+
+`sei/*.json` 中来自维护者 `sei-index.json` 的元数据（project 字段、版本、构件 URL 与校验和）仍归各维护者自己，本仓库只做收录。
