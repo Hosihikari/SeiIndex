@@ -220,7 +220,7 @@ sk index catalog . --check
 
 ## 许可证
 
-- 索引数据（`index.json`、`catalog.json`、`sei/*.json`）：[MIT No Attribution](LICENSE)（MIT-0），客户端、镜像与搜索服务可自由复制和再分发。
+- 索引数据（`index.json`、`catalog.json`、`sei/*.json`）与发布工作流模板（`.github/templates/release-sei.yml`）：[MIT No Attribution](LICENSE)（MIT-0），客户端、镜像与搜索服务可自由复制和再分发数据，模板可直接复制进你的仓库、无需署名。
 - 仓库代码（`.github/`、`scripts/`）：[MIT](LICENSE-CODE)。
 
 `sei/*.json` 中来自维护者 `sei-index.json` 的元数据（project 字段、版本、构件 URL 与校验和）仍归各维护者自己，本仓库只做收录。

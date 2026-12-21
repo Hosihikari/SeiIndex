@@ -226,7 +226,7 @@ The command prints findings and exits non-zero on errors (or on warnings with `-
 
 ## License
 
-- Index data (`index.json`, `catalog.json`, `sei/*.json`): [MIT No Attribution](LICENSE) (MIT-0), so clients, mirrors and search services can copy and redistribute it freely.
+- Index data (`index.json`, `catalog.json`, `sei/*.json`) and the release workflow template (`.github/templates/release-sei.yml`): [MIT No Attribution](LICENSE) (MIT-0), so clients, mirrors and search services can copy and redistribute the data freely, and you can copy the template into your repository without attribution.
 - Repository code (`.github/`, `scripts/`): [MIT](LICENSE-CODE).
 
 Metadata in `sei/*.json` that originates from a maintainer's `sei-index.json` (project fields, versions, artifact URLs and checksums) stays the maintainer's own; this repository only records it.
