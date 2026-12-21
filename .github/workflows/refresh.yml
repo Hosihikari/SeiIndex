@@ -75,10 +75,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
+          EVENT_NAME: ${{ github.event_name }}
+          SEI_NAME: ${{ steps.gate.outputs.name }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "issues" ]; then
-            python3 .github/scripts/sync-upstream.py "${{ steps.gate.outputs.name }}"
+          if [ "$EVENT_NAME" = "issues" ]; then
+            python3 .github/scripts/sync-upstream.py "$SEI_NAME"
           else
             python3 .github/scripts/sync-upstream.py --all
           fi
