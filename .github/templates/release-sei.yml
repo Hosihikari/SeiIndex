@@ -25,9 +25,9 @@ jobs:
       matrix:
         include:
           - rid: win-x64
-            archive: dist/hello-seiko-win-x64.zip
+            archive: dist/hello-seiko-win-x64.sei
           - rid: linux-x64
-            archive: dist/hello-seiko-linux-x64.zip
+            archive: dist/hello-seiko-linux-x64.sei
     steps:
       - uses: actions/checkout@v7
 
@@ -40,7 +40,7 @@ jobs:
           cp sei.json dist/stage/
           cp -r payload dist/stage/
           mkdir -p dist
-          (cd dist/stage && zip -qr "../hello-seiko-${{ matrix.rid }}.zip" .)
+          (cd dist/stage && tar --format=ustar -cf "../hello-seiko-${{ matrix.rid }}.sei" .)
 
       - uses: actions/upload-artifact@v4
         with:
@@ -64,7 +64,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh release create "${GITHUB_REF_NAME}" dist/*.zip --generate-notes
+          gh release create "${GITHUB_REF_NAME}" dist/*.sei --generate-notes
 
       - name: Write sei-index.json
         uses: Hosihikari/SeiIndex/.github/actions/sei-release@main
@@ -82,13 +82,13 @@ jobs:
             [
               {
                 "rid": "win-x64",
-                "path": "dist/hello-seiko-win-x64.zip",
-                "url": "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/hello-seiko-win-x64.zip"
+                "path": "dist/hello-seiko-win-x64.sei",
+                "url": "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/hello-seiko-win-x64.sei"
               },
               {
                 "rid": "linux-x64",
-                "path": "dist/hello-seiko-linux-x64.zip",
-                "url": "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/hello-seiko-linux-x64.zip"
+                "path": "dist/hello-seiko-linux-x64.sei",
+                "url": "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/hello-seiko-linux-x64.sei"
               }
             ]
 

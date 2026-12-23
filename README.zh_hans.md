@@ -23,7 +23,7 @@ sei/<name>.json     一个 sei 的全部版本与构件
 
 ## 提交 sei
 
-1. 构建一个根目录含 `sei.json` 与载荷的 tar 或 zip 归档。优先 tar：未压缩，或用 deflate、zlib、gzip、Brotli 压缩；zip 使用 Stored、Deflate 或 Deflate64 条目。格式按字节识别，不依赖扩展名。允许嵌套目录；载荷路径相对安装根部署。
+1. 构建一个根目录含 `sei.json` 与载荷的 tar 或 zip 归档。优先使用扩展名为 `.sei` 的 tar 归档（例如 `hello-seiko-win-x64.sei`）：未压缩，或用 deflate、zlib、gzip、Brotli 压缩；zip 使用 Stored、Deflate 或 Deflate64 条目。格式按字节识别，不依赖扩展名。允许嵌套目录；载荷路径相对安装根部署。
 2. 将该归档托管在稳定、公开的 URL。最简单的是钉在标签上的 GitHub Release 资产；对象存储与静态站点也可以。
 3. 打开 **Submit a sei version** issue：https://github.com/Hosihikari/SeiIndex/issues/new?template=sei-submission.yml，填写 sei 名称与完整的版本条目 JSON（构件、可选的依赖与选择器）。
 4. 对本仓库有写权限的账号会自动处理；其他作者需要维护者添加 `index-submission` 标签。
@@ -76,7 +76,7 @@ sei 名称必须可安全用作路径：不能含 `/`、`\`、`:`、`*`、`?`、
 - **已有版本只能改 `yanked` 与 `deprecated`。** `yanked: true` 会让新解析忽略该版本，但锁回放仍可使用；`deprecated` 是给人看的迁移提示。
 - **不得删除 sei 或版本。** 退役方式是 yank 或 deprecate。
 - **`index.json` 的 `sei` 列表只能增长。** 删除名称会破坏搜索，会被拒绝。
-- **构件必须是 tar 或 zip 归档**，根目录恰好一份 `sei.json`。优先 tar（未压缩，或 deflate、zlib、gzip、Brotli 压缩）；也接受 zip（Stored、Deflate、Deflate64）。格式按字节识别，同一索引可混用 tar 与 zip 构件。
+- **构件必须是 tar 或 zip 归档**，根目录恰好一份 `sei.json`。优先使用扩展名为 `.sei` 的 tar（未压缩，或 deflate、zlib、gzip、Brotli 压缩）；也接受 zip（Stored、Deflate、Deflate64）与其他扩展名。格式按字节识别，扩展名只是约定，同一索引可混用 tar 与 zip 构件。
 - **索引条目必须与内嵌 `sei.json` 一致**：`schemaVersion`、`name`、`version`、两个作用域的四类关系、`rid`、`layout` 与 `modes`。
 - **校验和必须精确。** `sha256` 是 64 位小写十六进制，`size` 是归档字节数；CI 会下载每个构件并核对两者。
 
@@ -126,7 +126,7 @@ sei 名称必须可安全用作路径：不能含 `/`、`\`、`:`、`*`、`?`、
           "conflicts": [],
           "layout": "root",
           "source": {
-            "url": "https://github.com/example/hello-seiko/releases/download/v1.0.0/hello-seiko-win-x64.zip",
+            "url": "https://github.com/example/hello-seiko/releases/download/v1.0.0/hello-seiko-win-x64.sei",
             "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             "size": 12345
           }
@@ -193,7 +193,7 @@ sei 名称必须可安全用作路径：不能含 `/`、`\`、`:`、`*`、`?`、
 
 ## 发布自动化
 
-`.github/actions/sei-release` 是一个复合 action：从已经上传好的发布附件写出 `sei-index.json`——读每个附件根部的 `sei.json`，记录 URL、摘要与大小，构件不变时复用版本条目，已发布版本被改写则失败。`.github/templates/release-sei.yml` 是可复制的工作流起点。文件尚不存在或缺少 `project` 元数据时提供 `project`；已有的 `project` 会原样保留。
+`.github/actions/sei-release` 是一个复合 action：从已经上传好的发布附件写出 `sei-index.json`——读每个附件根部的 `sei.json`，记录 URL、摘要与大小，构件不变时复用版本条目，已发布版本被改写则失败。`.github/templates/release-sei.yml` 是可复制的工作流起点，默认构建 `.sei` tar 归档。文件尚不存在或缺少 `project` 元数据时提供 `project`；已有的 `project` 会原样保留。
 
 ```yaml
 - uses: Hosihikari/SeiIndex/.github/actions/sei-release@main
@@ -202,7 +202,7 @@ sei 名称必须可安全用作路径：不能含 `/`、`\`、`:`、`*`、`?`、
     project: |
       { "description": "Example sei.", "authors": ["you"], "license": "MIT" }
     artifacts: |
-      [{ "rid": "win-x64", "path": "dist/hello.zip", "url": "https://github.com/you/repo/releases/download/v1.0.0/hello.zip" }]
+      [{ "rid": "win-x64", "path": "dist/hello.sei", "url": "https://github.com/you/repo/releases/download/v1.0.0/hello.sei" }]
 ```
 
 action 用你自己仓库的权限运行，从不接触本索引；随后由刷新流程取用。

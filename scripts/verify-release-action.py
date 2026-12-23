@@ -239,6 +239,11 @@ def check_action_version() -> str:
         raise VerificationError("action.yml does not pass project.json to the script")
     if "project: |" not in TEMPLATE.read_text(encoding="utf-8"):
         raise VerificationError("release-sei.yml template does not provide project metadata")
+    template = TEMPLATE.read_text(encoding="utf-8")
+    if "tar --format=ustar" not in template or "hello-seiko-win-x64.sei" not in template:
+        raise VerificationError("release-sei.yml template does not build a .sei tar archive")
+    if ".zip" in template:
+        raise VerificationError("release-sei.yml template still references .zip")
     return version
 
 
@@ -286,7 +291,7 @@ def main() -> int:
 
     manifest_bytes = manifest()
     formats: list[tuple[str, str, bytes]] = [
-        ("tar", "tar", tar_file(manifest_bytes)),
+        ("tar.sei", "sei", tar_file(manifest_bytes)),
         ("tar.deflate", "tar.deflate", compress_tar(tar_file(manifest_bytes), "deflate")),
         ("tar.zlib", "tar.zlib", compress_tar(tar_file(manifest_bytes), "zlib")),
         ("tar.gz", "tar.gz", compress_tar(tar_file(manifest_bytes), "gzip")),

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Merge release artifacts into a maintainer's sei-index.json (ADR-0041).
 
-Each artifact is a tar or zip archive whose root carries `sei.json`. Tar may
-be plain or compressed with deflate, zlib, gzip, or Brotli; zip may use
-Stored, Deflate, or Deflate64. The format is detected from the bytes; file
-extensions do not matter. Brotli-compressed tar needs the `brotli` command and
+Each artifact is a tar or zip archive whose root carries `sei.json`. Tar is
+preferred and is conventionally named with a `.sei` extension; it may be plain
+or compressed with deflate, zlib, gzip, or Brotli. Zip may use Stored, Deflate,
+or Deflate64. The format is detected from the bytes, so file extensions do not
+affect parsing. Brotli-compressed tar needs the `brotli` command and
 Deflate64 zip needs the `7z` command; both are preinstalled on GitHub-hosted
 Ubuntu runners.
 

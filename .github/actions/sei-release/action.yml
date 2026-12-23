@@ -1,8 +1,8 @@
 name: Build sei-index.json
 description: >-
-  Write or update a sei-index.json from tar or zip release artifacts, using
-  each artifact's root sei.json and optional project metadata, and validate
-  the result.
+  Write or update a sei-index.json from tar or zip release artifacts (a .sei
+  tar archive is preferred), using each artifact's root sei.json and optional
+  project metadata, and validate the result.
 
 inputs:
   index-path:
@@ -12,7 +12,7 @@ inputs:
   artifacts:
     description: >-
       JSON array of built artifacts. Each entry is
-      {"rid": "win-x64" | null, "path": "dist/hello.tar", "url": "https://..."}.
+      {"rid": "win-x64" | null, "path": "dist/hello.sei", "url": "https://..."}.
     required: true
   project:
     description: >-
