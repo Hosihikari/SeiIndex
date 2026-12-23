@@ -23,7 +23,7 @@ Any project can submit its own `sei/<name>.json` through the submission issue fo
 
 ## Submitting a sei
 
-1. Build a tar or zip archive whose root contains `sei.json` and the payload. Tar is preferred: plain, or compressed with deflate, zlib, gzip, or Brotli. Zip may use Stored, Deflate, or Deflate64 entries. The format is detected from the bytes, not the extension. Nested directories are allowed; the payload paths are deployed relative to the install root.
+1. Build a tar or zip archive whose root contains `sei.json` and the payload. Prefer a tar archive named with a `.sei` extension (for example `hello-seiko-win-x64.sei`): plain tar, or compressed with deflate, zlib, gzip, or Brotli. Zip may use Stored, Deflate, or Deflate64 entries. The format is detected from the bytes, not the extension. Nested directories are allowed; the payload paths are deployed relative to the install root.
 2. Host the archive at a stable, public URL. A GitHub Release asset pinned to a tag is the simplest option; object storage and static sites work too.
 3. Open a **Submit a sei version** issue: https://github.com/Hosihikari/SeiIndex/issues/new?template=sei-submission.yml. Enter the sei name and the complete version entry as JSON (artifacts and optional relations).
 4. Accounts with write access to this repository are processed automatically. Other authors need a maintainer to add the `index-submission` label.
@@ -76,7 +76,7 @@ Index maintainers can retire a version or add a finding without touching the mai
 - **Only `yanked`, `deprecated`, `advisory`, and the source overlay may change in an existing version.** Package-level `unlisted`, `deprecated`, and `project` may also change. `yanked: true` hides a version from new resolutions but keeps it available for lock replay; `deprecated` is a human-readable migration message; `advisory.severity: "critical"` blocks new resolutions unless the user passes `--allow-critical`.
 - **Never delete a sei or a version.** Yanking, deprecating, or unlisting is the retirement path.
 - **The `sei` list in `index.json` may only grow.** Removing a name breaks search and is rejected.
-- **Artifacts must be a tar or zip archive** with exactly one root `sei.json`. Tar (plain, or compressed with deflate, zlib, gzip, or Brotli) is preferred; zip (Stored, Deflate, or Deflate64) is accepted. The format is detected from the bytes, and tar and zip artifacts may be mixed in the same index.
+- **Artifacts must be a tar or zip archive** with exactly one root `sei.json`. Tar named with a `.sei` extension (plain, or compressed with deflate, zlib, gzip, or Brotli) is preferred; zip (Stored, Deflate, or Deflate64) and other extensions are accepted. The format is detected from the bytes, so the extension is a convention, and tar and zip artifacts may be mixed in the same index.
 - **The index entry must match the embedded `sei.json`** for `schemaVersion`, `name`, `version`, all four relations at both scopes, `rid`, `layout`, and `modes`.
 - **Checksums are exact.** `sha256` is 64 lowercase hex characters and `size` is the archive size in bytes; CI downloads every artifact and verifies both.
 
@@ -128,7 +128,7 @@ Index maintainers can retire a version or add a finding without touching the mai
           "conflicts": [],
           "layout": "root",
           "source": {
-            "url": "https://github.com/example/hello-seiko/releases/download/v1.0.0/hello-seiko-win-x64.zip",
+            "url": "https://github.com/example/hello-seiko/releases/download/v1.0.0/hello-seiko-win-x64.sei",
             "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             "size": 12345
           }
@@ -199,7 +199,7 @@ A maintainer file uses the same `SeiIndex` schema plus `project`, and nothing el
 
 ## Release automation
 
-`.github/actions/sei-release` is a composite action that writes `sei-index.json` from already-uploaded release artifacts: it reads each artifact's root `sei.json`, records URL, digest and size, reuses the version entry when the artifact is unchanged, and refuses to rewrite a published version. `.github/templates/release-sei.yml` is a starting workflow. Supply `project` when the file does not exist yet or has no project metadata; an existing `project` is preserved.
+`.github/actions/sei-release` is a composite action that writes `sei-index.json` from already-uploaded release artifacts: it reads each artifact's root `sei.json`, records URL, digest and size, reuses the version entry when the artifact is unchanged, and refuses to rewrite a published version. `.github/templates/release-sei.yml` is a starting workflow that builds `.sei` tar archives. Supply `project` when the file does not exist yet or has no project metadata; an existing `project` is preserved.
 
 ```yaml
 - uses: Hosihikari/SeiIndex/.github/actions/sei-release@main
@@ -208,7 +208,7 @@ A maintainer file uses the same `SeiIndex` schema plus `project`, and nothing el
     project: |
       { "description": "Example sei.", "authors": ["you"], "license": "MIT" }
     artifacts: |
-      [{ "rid": "win-x64", "path": "dist/hello.zip", "url": "https://github.com/you/repo/releases/download/v1.0.0/hello.zip" }]
+      [{ "rid": "win-x64", "path": "dist/hello.sei", "url": "https://github.com/you/repo/releases/download/v1.0.0/hello.sei" }]
 ```
 
 The action runs with your repository's permissions and never touches this index; the refresh picks the file up afterwards.
